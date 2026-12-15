@@ -37,7 +37,7 @@ _keyScan:
 	cpi	a, <KBD_HOOK
 	bzr	keyScan_none
 	lda	(KBD_KEY_CHK)
-	eai	a, #0xFF
+	eai	#0xFF
 	cpa	(KBD_KEY)
 	bzr	keyScan_none
 	cpi	a, 0x00

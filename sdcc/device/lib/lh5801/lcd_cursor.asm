@@ -41,7 +41,7 @@ _lcdInvert:
 	ldi	xl, 0x00
 lcdInvert_loop:
 	lda	(x)
-	eai	a, 0xFF
+	eai	0xFF
 	sin	x
 	lda	xl
 	cpi	a, 0x4E

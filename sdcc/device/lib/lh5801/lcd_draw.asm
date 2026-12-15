@@ -51,7 +51,7 @@ __lcd_draw:
 	bzs	2$
 	ldi	a, 5
 	adr	y
-	lop	ul, 1$
+	lop	.+2-1$
 	lda	(lcd_draw_c)
 8$:
 	vmj	0x8A		; the ROM's own
@@ -61,7 +61,7 @@ __lcd_draw:
 3$:
 	lin	y
 	vmj	0x88
-	lop	ul, 3$
+	lop	.+2-3$
 	ldi	a, 0x00		; the gap
 	vmj	0x88
 4$:

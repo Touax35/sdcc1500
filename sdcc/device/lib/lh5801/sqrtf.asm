@@ -120,7 +120,7 @@ sq_pair:
 	lda	xh
 	rol
 	sta	xh
-	lop	ul, sq_pair
+	lop	.+2-sq_pair
 	rec				; remainder - (T + 1), kept if it doesn't borrow
 	lda	yl
 	sbc	(__fs_m + 3)

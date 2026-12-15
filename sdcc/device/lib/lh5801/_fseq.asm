@@ -17,7 +17,7 @@
 
 ___fsneq:
 	sjp	___fseq
-	eai	a, #0x01
+	eai	#0x01
 	rtn
 ___fseq:
 	lda	(___fseq_PARM_1 + 3)

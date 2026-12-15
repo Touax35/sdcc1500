@@ -44,9 +44,9 @@ __lh5801_scmp4:
 	dec	x
 	dec	y
 	lda	(y)
-	eai	a, #0x80
+	eai	#0x80
 	sta	uh
 	lda	(x)
-	eai	a, #0x80
+	eai	#0x80
 	sbc	uh
 	rtn

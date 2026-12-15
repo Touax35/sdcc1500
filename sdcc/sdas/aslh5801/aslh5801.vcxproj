@@ -138,9 +138,9 @@
     <ClCompile Include="..\asxxsrc\assym.c" />
     <ClCompile Include="..\asxxsrc\sdas.c" />
     <ClCompile Include="..\asxxsrc\strcmpi.c" />
-    <ClCompile Include="m5801adr.c" />
-    <ClCompile Include="m5801mch.c" />
-    <ClCompile Include="m5801pst.c" />
+    <ClCompile Include="lh5801adr.c" />
+    <ClCompile Include="lh5801mch.c" />
+    <ClCompile Include="lh5801pst.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\asxxsrc\asxxxx.h" />
@@ -149,6 +149,7 @@
     <ClInclude Include="..\asxxsrc\sdas.h" />
     <ClInclude Include="..\..\sdcc_vc.h" />
     <ClInclude Include="lh5801.h" />
+    <ClInclude Include="lh5801ope.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

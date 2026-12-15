@@ -40,7 +40,7 @@ _lcdEditBegin:
 1$:
 	lin	x
 	sin	y
-	lop	ul, 1$
+	lop	.+2-1$
 	ldi	a, 0x0D		; the output buffer empty, as BASIC's prompt
 	sta	(0x7B60)	; leaves it: the line is the typed one now
 	ldi	a, 0x50

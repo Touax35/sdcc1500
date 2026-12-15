@@ -54,7 +54,7 @@ fl_cmp:
 	sbc	(y)
 	ldi	a, 0x00			; the borrow is the answer
 	adi	a, #0x00
-	eai	a, #0x01
+	eai	#0x01
 	rtn
 fl_signs:			; a is the negative one?
 	lda	(___fslt_PARM_1)

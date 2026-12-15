@@ -31,7 +31,7 @@
 
 ___fssub:
 	lda	(___fsadd_PARM_2)
-	eai	a, #0x80
+	eai	#0x80
 	sta	(___fsadd_PARM_2)
 ___fsadd:
 	lda	(___fsadd_PARM_2)	; |a| >= |b|?

@@ -31,7 +31,7 @@ __lcd_fill:
 	ldi	ul, 25
 1$:
 	sin	x
-	lop	ul, 1$
+	lop	.+2-1$
 	ldi	a, 0x0D
 	sta	(x)
 	rtn

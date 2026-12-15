@@ -42,7 +42,8 @@
 #                   device/lib/lh5801/*.asm and docs/pc1500_hardware_reference.md
 #                   (pc1500emu project) for the memory map this assumes.
 #
-# Output: <first_source_basename>-<base>-pc1500.bin (and its .map) in the
+# Output: <first_source_basename>-<base>-pc1500.bin (and its .map and .ihx,
+# the Intel hex image uCsim loads) in the
 # current directory, and the same image as an SD-card file for the
 # expansion module's SDLOAD M: <BASENAME>.BIN (the name upper-cased and cut
 # to 8.3), the image after a 4-byte header -- load address, then the
@@ -415,6 +416,7 @@ fi
 OUT="$OUTDIR/${BASENAME}-${BASE_HEX}-pc1500"
 cp pass2.bin "$OUT.bin"
 cp pass2.map "$OUT.map"
+cp pass2.ihx "$OUT.ihx"
 SD_NAME="$(echo "${BASENAME:0:8}" | tr 'a-z' 'A-Z').BIN"
 SD_HDR="\\$(printf '%03o' $(( BASE_DEC >> 8 )))\\$(printf '%03o' $(( BASE_DEC & 255 )))"
 { printf "$SD_HDR$SD_HDR"; cat "$OUT.bin"; } > "$OUTDIR/$SD_NAME"

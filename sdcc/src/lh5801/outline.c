@@ -38,6 +38,7 @@
 -------------------------------------------------------------------------*/
 
 #include "common.h"
+#include "dbuf_string.h"
 #include "ralloc.h"
 #include "gen.h"
 

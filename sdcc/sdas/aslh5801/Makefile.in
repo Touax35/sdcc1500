@@ -49,7 +49,7 @@ ASXXLIB = $(srcdir)/../asxxsrc
 ASXXLIBSRC = asdbg.c asdata.c asexpr.c aslex.c aslist.c asmain.c asout.c assubr.c assym.c asmcro.c sdas.c strcmpi.c
 ASXXLIBOBJS = $(ASXXLIBSRC:%.c=$(OBJDIR)/%.o)
 
-SRC = m5801pst.c m5801mch.c m5801adr.c
+SRC = lh5801pst.c lh5801mch.c lh5801adr.c
 OBJS = $(SRC:%.c=$(OBJDIR)/%.o)
 
 ASSOURCES = $(SRC) $(ASXXLIBSRC:%.c=$(ASXXLIB)/%.c) $(UTILSRC:%.c=$(UTILLIB)/%.c)
@@ -83,12 +83,8 @@ uninstall:
 
 # Performing self-test
 # --------------------
-# Also exercises sdld (the shared, port-agnostic linker built alongside the
-# main sdcc binary at $(top_builddir)/bin/sdld) via link_test/ -- see
-# test_link.py's own header comment.
-check: all
-	ASLH5801=$(ASX) SDLD=$(top_builddir)/bin/sdld$(EXEEXT) python3 $(srcdir)/test_lh5801.py
-	ASLH5801=$(ASX) SDLD=$(top_builddir)/bin/sdld$(EXEEXT) python3 $(srcdir)/test_link.py
+check: $(ASX)
+	$(SHELL) $(srcdir)/check.sh $(ASX) $(srcdir)
 
 
 # Performing installation test

@@ -384,13 +384,16 @@ opA (const char *memMn, const char *immMn, const asmop *aop, int offset, int siz
 {
   int r = aopReg (aop, offset);
 
+  /* EAI has no A operand in the Sharp manual: EAI i (as5801). */
+  const char *dst = strcmp (immMn, "eai") ? "a, " : "";
+
   if (aop->type == AOP_LIT)
-    emit (immMn, "a, #0x%02x", litByte (aop, offset, size));
+    emit (immMn, "%s#0x%02x", dst, litByte (aop, offset, size));
   else if (aop->type == AOP_FUNC || aop->type == AOP_IMMD)
     {
       /* a link-time constant address, as in loadA() */
       wassertl (size == 2, "lh5801: a function reference or constant address must be a 2-byte pointer");
-      emit (immMn, "a, %s%s", offset == 0 ? ">" : "<", aop->u.dir);
+      emit (immMn, "%s%s%s", dst, offset == 0 ? ">" : "<", aop->u.dir);
     }
   else if (r >= 0)
     {
@@ -1896,7 +1899,7 @@ genUnpackBits (const iCode *ic, unsigned long offset)
         emit ("ani", "a, #0x%02x", (1u << len) - 1);
       if (len < 8 && sign)
         {
-          emit ("eai", "a, #0x%02x", 1u << (len - 1));
+          emit ("eai", "#0x%02x", 1u << (len - 1));
           emit ("sec", "");
           emit ("sbi", "a, #0x%02x", 1u << (len - 1));
         }
@@ -2637,7 +2640,7 @@ genCmp (const iCode *ic, iCode *ifx)
       else if (isSigned && right->aop->type != AOP_LIT)
         {
           loadA (right->aop, 0, right->aop->size);
-          emit ("eai", "a, #0x80");
+          emit ("eai", "#0x80");
           emit ("sta", "(__lh5801_cmp_signA)");
         }
 
@@ -2656,7 +2659,7 @@ genCmp (const iCode *ic, iCode *ifx)
 
           loadA (left->aop, i, size);
           if (flip)
-            emit ("eai", "a, #0x80");
+            emit ("eai", "#0x80");
 
           if (right->aop->type == AOP_LIT)
             emit ("sbi", "a, #0x%02x", lit[i] ^ (flip ? 0x80 : 0));
@@ -3619,7 +3622,7 @@ genUnaryMinus (const iCode *ic)
               }
         }
       loadA (right->aop, 0, size);
-      emit ("eai", "a, #0x80");
+      emit ("eai", "#0x80");
       storeA (result->aop, 0);
       freeAsmop (right);
       freeAsmop (result);
@@ -4178,7 +4181,7 @@ bitIntTop (const iCode *ic)
       emit ("ani", "a, #0x%02x", mask);
       if (sign)
         {
-          emit ("eai", "a, #0x%02x", 1u << (w - 1));
+          emit ("eai", "#0x%02x", 1u << (w - 1));
           emit ("sec", "");
           emit ("sbi", "a, #0x%02x", 1u << (w - 1));
         }

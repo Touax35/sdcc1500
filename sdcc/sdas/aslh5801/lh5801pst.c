@@ -1,7 +1,7 @@
-/* m5801pst.c */
+/* lh5801pst.c */
 
 /*
- *  Copyright (C) 2026  Paul Chambre
+ *  Copyright (C) 1989-2025  Alan R. Baldwin
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -15,10 +15,40 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *
+ * Alan R. Baldwin
+ * 721 Berkeley St.
+ * Kent, Ohio  44240
+ * 
+ * 
+ * Ported by Lionel Tchernatinsky
+ * from the ASZ80 assembler.
+ *
+ * lionel at tchernatins dot ky
  */
 
 #include "asxxxx.h"
 #include "lh5801.h"
+
+#ifdef ONLY_ASXXXX
+/*
+ * Coding Banks
+ */
+struct	bank	bank[2] = {
+    /*	The '_CODE' area/bank has a NULL default file suffix.	*/
+    {	NULL,		"_CSEG",	NULL,		0,	0,	0,	0,	0	},
+    {	&bank[0],	"_DSEG",	"_DS",		1,	0,	0,	0,	B_FSFX	}
+};
+
+/*
+ * Coding Areas
+ */
+struct	area	area[2] = {
+    {	NULL,		&bank[0],	"_CODE",	0,	0,	0,	A_1BYTE|A_BNK|A_CSEG	},
+    {	&area[0],	&bank[1],	"_DATA",	1,	0,	0,	A_1BYTE|A_BNK|A_DSEG	}
+};
+#endif
 
 /*
  * Basic Relocation Mode Definition
@@ -66,26 +96,25 @@ struct	mode	*modep[16] = {
 	NULL,		NULL,		NULL,		NULL
 };
 
-
 /*
  * Mnemonic Structure
  */
 struct	mne	mne[] = {
 
-	/* system -- generic sdas directives, identical across every port */
+	/* system */
 
-    {   NULL,   "CON",          S_ATYP,         0,      A_CON   },
-    {   NULL,   "OVR",          S_ATYP,         0,      A_OVR   },
-    {   NULL,   "REL",          S_ATYP,         0,      A_REL   },
-    {   NULL,   "ABS",          S_ATYP,         0,      A_ABS   },
-    {   NULL,   "NOPAG",        S_ATYP,         0,      A_NOPAG },
-    {   NULL,   "PAG",          S_ATYP,         0,      A_PAG   },
+	{	NULL,	"CON",		S_ATYP,		0,	A_CON	},
+	{	NULL,	"OVR",		S_ATYP,		0,	A_OVR	},
+	{	NULL,	"REL",		S_ATYP,		0,	A_REL	},
+	{	NULL,	"ABS",		S_ATYP,		0,	A_ABS	},
+	{	NULL,	"NOPAG",	S_ATYP,		0,	A_NOPAG	},
+	{	NULL,	"PAG",		S_ATYP,		0,	A_PAG	},
+	{	NULL,	"NOLOAD",	S_ATYP,		0,	A_NOLOAD},
 
-    {   NULL,   "CODE",         S_ATYP,         0,      A_CODE  },
-    {   NULL,   "DATA",         S_ATYP,         0,      A_DATA  },
-    {   NULL,   "LOAD",         S_ATYP,         0,      A_LOAD  },
-    {   NULL,   "NOLOAD",       S_ATYP,         0,      A_NOLOAD },
+	/* assembler */
 
+    {	NULL,	".enabl",	S_OPTN,		0,	O_ENBL	},
+    {	NULL,	".dsabl",	S_OPTN,		0,	O_DSBL	},
     {	NULL,	".page",	S_PAGE,		0,	0	},
     {	NULL,	".title",	S_HEADER,	0,	O_TITLE	},
     {	NULL,	".sbttl",	S_HEADER,	0,	O_SBTTL	},
@@ -93,6 +122,9 @@ struct	mne	mne[] = {
     {	NULL,	".include",	S_INCL,		0,	I_CODE	},
     {	NULL,	".incbin",	S_INCL,		0,	I_BNRY	},
     {	NULL,	".area",	S_AREA,		0,	0	},
+//    {	NULL,	".psharea",	S_AREA,		0,	O_PSH	},
+//    {	NULL,	".poparea",	S_AREA,		0,	O_POP	},
+//    {	NULL,	".bank",	S_BANK,		0,	0	},
     {	NULL,	".org",		S_ORG,		0,	0	},
     {	NULL,	".radix",	S_RADIX,	0,	0	},
     {	NULL,	".globl",	S_GLOBL,	0,	0	},
@@ -133,8 +165,6 @@ struct	mne	mne[] = {
     {	NULL,	".endif",	S_CONDITIONAL,	0,	O_ENDIF	},
     {	NULL,	".list",	S_LISTING,	0,	O_LIST	},
     {	NULL,	".nlist",	S_LISTING,	0,	O_NLIST	},
-    {   NULL,   ".uleb128",     S_ULEB128,      0,      0       },
-    {   NULL,   ".sleb128",     S_SLEB128,      0,      0       },
     {	NULL,	".equ",		S_EQU,		0,	O_EQU	},
     {	NULL,	".gblequ",	S_EQU,		0,	O_GBLEQU},
     {	NULL,	".lclequ",	S_EQU,		0,	O_LCLEQU},
@@ -144,11 +174,20 @@ struct	mne	mne[] = {
     {	NULL,	".word",	S_DATA,		0,	O_2BYTE	},
     {	NULL,	".dw",		S_DATA,		0,	O_2BYTE	},
     {	NULL,	".fdb",		S_DATA,		0,	O_2BYTE	},
+/*    {	NULL,	".3byte",	S_DATA,		0,	O_3BYTE	},	*/
+/*    {	NULL,	".triple",	S_DATA,		0,	O_3BYTE	},	*/
+/*    {	NULL,	".dl",		S_DATA,		0,	O_4BYTE	},	*/
+/*    {	NULL,	".4byte",	S_DATA,		0,	O_4BYTE	},	*/
+/*    {	NULL,	".quad",	S_DATA,		0,	O_4BYTE	},	*/
+/*    {	NULL,	".long",	S_DATA,		0,	O_4BYTE	},	*/
     {	NULL,	".blkb",	S_BLK,		0,	O_1BYTE	},
     {	NULL,	".ds",		S_BLK,		0,	O_1BYTE	},
     {	NULL,	".rmb",		S_BLK,		0,	O_1BYTE	},
     {	NULL,	".rs",		S_BLK,		0,	O_1BYTE	},
     {	NULL,	".blkw",	S_BLK,		0,	O_2BYTE	},
+/*    {	NULL,	".blk3",	S_BLK,		0,	O_3BYTE	},	*/
+/*    {	NULL,	".blk4",	S_BLK,		0,	O_4BYTE	},	*/
+/*    {	NULL,	".blkl",	S_BLK,		0,	O_4BYTE	},	*/
     {	NULL,	".ascii",	S_ASCIX,	0,	O_ASCII	},
     {	NULL,	".ascis",	S_ASCIX,	0,	O_ASCIS	},
     {	NULL,	".asciz",	S_ASCIX,	0,	O_ASCIZ	},
@@ -162,14 +201,26 @@ struct	mne	mne[] = {
     {	NULL,	".odd",		S_BOUNDARY,	0,	O_ODD	},
     {	NULL,	".bndry",	S_BOUNDARY,	0,	O_BNDRY	},
     {	NULL,	".msg"	,	S_MSG,		0,	0	},
-    {	NULL,   ".assume",      S_ERROR,        0,      O_ASSUME},
-    {	NULL,   ".error",       S_ERROR,        0,      O_ERROR	},
+    {	NULL,	".assume",	S_ERROR,	0,	O_ASSUME},
+    {	NULL,	".error",	S_ERROR,	0,	O_ERROR	},
+/*    {	NULL,	".msb",		S_MSB,		0,	0	},	*/
+/*    {	NULL,	".lohi",	S_MSB,		0,	O_LOHI	},	*/
+/*    {	NULL,	".hilo",	S_MSB,		0,	O_HILO	},	*/
+/*    {	NULL,	".8bit",	S_BITS,		0,	O_1BYTE	},	*/
+/*    {	NULL,	".16bit",	S_BITS,		0,	O_2BYTE	},	*/
+/*    {	NULL,	".24bit",	S_BITS,		0,	O_3BYTE	},	*/
+/*    {	NULL,	".32bit",	S_BITS,		0,	O_4BYTE	},	*/
+    {	NULL,	".trace",	S_TRACE,	0,	O_TRC	},
+    {	NULL,	".ntrace",	S_TRACE,	0,	O_NTRC	},
+/*    {	NULL,	"_______",	S_CONST,	0,	VALUE	},	*/
+    {	NULL,	".end",		S_END,		0,	0	},
 
 /* sdas specific */
+    {   NULL,   ".df",          S_FLOAT,        0,      0       },
     {   NULL,   ".optsdcc",     S_OPTSDCC,      0,      0       },
 /* end sdas specific */
 
-	/* Macro Processor -- generic, identical across every port */
+	/* Macro Processor */
 
     {	NULL,	".macro",	S_MACRO,	0,	O_MACRO	},
     {	NULL,	".endm",	S_MACRO,	0,	O_ENDM	},
@@ -187,132 +238,93 @@ struct	mne	mne[] = {
 
     {	NULL,	".mdelete",	S_MACRO,	0,	O_MDEL	},
 
-	/* LH5801 mnemonics -- see docs/lh5801_opcode_reference.md (in the
-	   pc1500emu project) for the source table these are transposed
-	   from, and lh5801.h for what each S_TYPxxx type/m_valu packing
-	   means. */
-
-	/* inherent, 1-byte opcode */
-    {	NULL,	"aex",		S_INH,		0,	0xF1	},
-    {	NULL,	"nop",		S_INH,		0,	0x38	},
-    {	NULL,	"cin",		S_INH,		0,	0xF7	},
-    {	NULL,	"tin",		S_INH,		0,	0xF5	},
-    {	NULL,	"rec",		S_INH,		0,	0xF9	},
-    {	NULL,	"sec",		S_INH,		0,	0xFB	},
-    {	NULL,	"rpu",		S_INH,		0,	0xE3	},
-    {	NULL,	"spu",		S_INH,		0,	0xE1	},
-    {	NULL,	"rpv",		S_INH,		0,	0xB8	},
-    {	NULL,	"spv",		S_INH,		0,	0xA8	},
-    {	NULL,	"rti",		S_INH,		0,	0x8A	},
-    {	NULL,	"rtn",		S_INH,		0,	0x9A	},
-    {	NULL,	"rol",		S_INH,		0,	0xDB	},
-    {	NULL,	"ror",		S_INH,		0,	0xD1	},
-    {	NULL,	"shl",		S_INH,		0,	0xD9	},
-    {	NULL,	"shr",		S_INH,		0,	0xD5	},
-
-	/* inherent, FD-prefixed 2-byte opcode */
-    {	NULL,	"hlt",		S_INH2,		0,	0xB1	},
-    {	NULL,	"ita",		S_INH2,		0,	0xBA	},
-    {	NULL,	"cdv",		S_INH2,		0,	0x8E	},
-    {	NULL,	"atp",		S_INH2,		0,	0xCC	},
-    {	NULL,	"att",		S_INH2,		0,	0xEC	},
-    {	NULL,	"am0",		S_INH2,		0,	0xCE	},
-    {	NULL,	"am1",		S_INH2,		0,	0xDE	},
-    {	NULL,	"off",		S_INH2,		0,	0x4C	},
-    {	NULL,	"rdp",		S_INH2,		0,	0xC0	},
-    {	NULL,	"sdp",		S_INH2,		0,	0xC1	},
-    {	NULL,	"rie",		S_INH2,		0,	0xBE	},
-    {	NULL,	"sie",		S_INH2,		0,	0x81	},
-    {	NULL,	"tta",		S_INH2,		0,	0xAA	},
-
-	/* register+memory ALU family: RL/RH/(R)/(ab), + ME1 (#) variants */
-    {	NULL,	"adc",		S_TYPR,		0,	0x038202	},
-    {	NULL,	"sbc",		S_TYPR,		0,	0x018000	},
-    {	NULL,	"cpa",		S_TYPR,		0,	0x078606	},
-    {	NULL,	"lda",		S_TYPR,		0,	0x058404	},
-    {	NULL,	"sta",		S_TYPR,		0,	0x0E080A	},
-
-	/* memory-only family: (R)/(ab), + ME1 (#) variants */
-    {	NULL,	"and",		S_TYPM,		0,	0x09	},
-    {	NULL,	"ora",		S_TYPM,		0,	0x0B	},
-    {	NULL,	"eor",		S_TYPM,		0,	0x0D	},
-    {	NULL,	"bit",		S_TYPM,		0,	0x0F	},
-
-	/* memory-only, no absolute form: (R) + ME1 (#) variants only */
-    {	NULL,	"dca",		S_TYPDC,	0,	0x8C	},
-    {	NULL,	"dcs",		S_TYPDC,	0,	0x0C	},
-
-	/* memory-immediate + A-immediate family */
-    {	NULL,	"adi",		S_TYPMI,	0,	0xB34F	},
-    {	NULL,	"ani",		S_TYPMI,	0,	0xB949	},
-    {	NULL,	"ori",		S_TYPMI,	0,	0xBB4B	},
-    {	NULL,	"bii",		S_TYPMI,	0,	0xBF4D	},
-
-	/* RL,i / RH,i / A,i */
-    {	NULL,	"cpi",		S_TYPCPI,	0,	0xB74C4E	},
-
-	/* A,i only, single opcode */
-    {	NULL,	"sbi",		S_IMMA,		0,	0xB1	},
-    {	NULL,	"eai",		S_IMMA,		0,	0xBD	},
-
-	/* INC/DEC: A / RL / RH(ME1) / R(16-bit) */
-    {	NULL,	"inc",		S_TYPID,	0,	0x4440DD	},
-    {	NULL,	"dec",		S_TYPID,	0,	0x4642DF	},
-
-	/* LDI: RL,i / RH,i / A,i / S,i,j */
-    {	NULL,	"ldi",		S_TYPLDI,	0,	0xAAB5484AUL	},
-
-	/* LDX: source register select nibble (dest always X) */
-    {	NULL,	"ldx",		S_TYPLDX,	0,	0	},
-
-	/* STX: dest register select, irregular spacing */
-    {	NULL,	"stx",		S_TYPSTX,	0,	0	},
-
-	/* ADR: Rreg only, FD-prefixed */
-    {	NULL,	"adr",		S_TYPADR,	0,	0xCA	},
-
-	/* LDE/LIN/SDE/SIN: Rreg only, not FD-prefixed */
-    {	NULL,	"lde",		S_TYPRXYU,	0,	0x47	},
-    {	NULL,	"lin",		S_TYPRXYU,	0,	0x45	},
-    {	NULL,	"sde",		S_TYPRXYU,	0,	0x43	},
-    {	NULL,	"sin",		S_TYPRXYU,	0,	0x41	},
-
-	/* PSH/POP: A/X/Y/U, FD-prefixed */
-    {	NULL,	"psh",		S_TYPSTK,	0,	0xC888	},
-    {	NULL,	"pop",		S_TYPSTK,	0,	0x8A0A	},
-
-	/* DRL/DRR: (X) or #(X) only */
-    {	NULL,	"drl",		S_TYPDR,	0,	0xD7	},
-    {	NULL,	"drr",		S_TYPDR,	0,	0xD3	},
-
-	/* LOP: UL,i fixed encoding */
-    {	NULL,	"lop",		S_TYPLOP,	0,	0	},
-
-	/* JMP/SJP: absolute 16-bit target */
-    {	NULL,	"jmp",		S_TYPABS,	0,	0xBA	},
-    {	NULL,	"sjp",		S_TYPABS,	0,	0xBE	},
-
-	/* Conditional/unconditional relative branches: +i / -i opcode pair */
-    {	NULL,	"bch",		S_TYPBRA,	0,	0x9E8E	},
-    {	NULL,	"bcs",		S_TYPBRA,	0,	0x9383	},
-    {	NULL,	"bcr",		S_TYPBRA,	0,	0x9181	},
-    {	NULL,	"bhs",		S_TYPBRA,	0,	0x9787	},
-    {	NULL,	"bhr",		S_TYPBRA,	0,	0x9585	},
-    {	NULL,	"bvs",		S_TYPBRA,	0,	0x9F8F	},
-    {	NULL,	"bvr",		S_TYPBRA,	0,	0x9D8D	},
-    {	NULL,	"bzs",		S_TYPBRA,	0,	0x9B8B	},
-    {	NULL,	"bzr",		S_TYPBRA,	0,	0x9989	},
-
-	/* Vector subroutine calls: opcode + separate immediate vector byte */
-    {	NULL,	"vcs",		S_TYPVC,	0,	0xC3	},
-    {	NULL,	"vcr",		S_TYPVC,	0,	0xC1	},
-    {	NULL,	"vmj",		S_TYPVC,	0,	0xCD	},
-    {	NULL,	"vvs",		S_TYPVC,	0,	0xCF	},
-    {	NULL,	"vzs",		S_TYPVC,	0,	0xCB	},
-    {	NULL,	"vzr",		S_TYPVC,	0,	0xC9	},
-    {	NULL,	"vhr",		S_TYPVC,	0,	0xC5	},
-    {	NULL,	"vhs",		S_TYPVC,	0,	0xC7	},
-
-	/* VEJ: operand IS the opcode byte (must be even, 0C0H-0F6H) */
-    {	NULL,	"vej",		S_TYPVEJ,	S_EOL,	0	}
+/* BEGIN generated by transcode.py from lh5801v.csv: do not edit */
+	/* Machines */
+    {	NULL,	".lh5801",		S_CPU,		0,	X_LH5801	},
+    {	NULL,	".lh5801v",		S_CPU,		0,	X_LH5801V	},
+	/* lh5801 */
+    {	NULL,	"AEX",	S_LESS, 	0,	0xF1	},
+    {	NULL,	"AM0",	S_FD_LESS,	0,	0xCE	},
+    {	NULL,	"AM1",	S_FD_LESS,	0,	0xDE	},
+    {	NULL,	"ATP",	S_FD_LESS,	0,	0xCC	},
+    {	NULL,	"ATT",	S_FD_LESS,	0,	0xEC	},
+    {	NULL,	"CDV",	S_FD_LESS,	0,	0x8E	},
+    {	NULL,	"CIN",	S_LESS, 	0,	0xF7	},
+    {	NULL,	"HLT",	S_FD_LESS,	0,	0xB1	},
+    {	NULL,	"ITA",	S_FD_LESS,	0,	0xBA	},
+    {	NULL,	"NOP",	S_LESS, 	0,	0x38	},
+    {	NULL,	"OFF",	S_FD_LESS,	0,	0x4C	},
+    {	NULL,	"RDP",	S_FD_LESS,	0,	0xC0	},
+    {	NULL,	"REC",	S_LESS, 	0,	0xF9	},
+    {	NULL,	"RIE",	S_FD_LESS,	0,	0xBE	},
+    {	NULL,	"ROL",	S_LESS, 	0,	0xDB	},
+    {	NULL,	"ROR",	S_LESS, 	0,	0xD1	},
+    {	NULL,	"RPU",	S_LESS, 	0,	0xE3	},
+    {	NULL,	"RPV",	S_LESS, 	0,	0xB8	},
+    {	NULL,	"RTI",	S_LESS, 	0,	0x8A	},
+    {	NULL,	"RTN",	S_LESS, 	0,	0x9A	},
+    {	NULL,	"SDP",	S_FD_LESS,	0,	0xC1	},
+    {	NULL,	"SEC",	S_LESS, 	0,	0xFB	},
+    {	NULL,	"SHL",	S_LESS, 	0,	0xD9	},
+    {	NULL,	"SHR",	S_LESS, 	0,	0xD5	},
+    {	NULL,	"SIE",	S_FD_LESS,	0,	0x81	},
+    {	NULL,	"SPU",	S_LESS, 	0,	0xE1	},
+    {	NULL,	"SPV",	S_LESS, 	0,	0xA8	},
+    {	NULL,	"TIN",	S_LESS, 	0,	0xF5	},
+    {	NULL,	"TTA",	S_FD_LESS,	0,	0xAA	},
+    {	NULL,	"VEJ",	S_VEJ,	    0,	0x00	},
+    {	NULL,	"ADC",	S_ADC,	    0,	0x00	},
+    {	NULL,	"ADI",	S_ADI,	    0,	0x00	},
+    {	NULL,	"ADR",	S_ADR,	    0,	0x00	},
+    {	NULL,	"AND",	S_AND,	    0,	0x00	},
+    {	NULL,	"ANI",	S_ANI,	    0,	0x00	},
+    {	NULL,	"BCH",	S_BCH,	    0,	0x00	},
+    {	NULL,	"BCR",	S_BCR,	    0,	0x00	},
+    {	NULL,	"BCS",	S_BCS,	    0,	0x00	},
+    {	NULL,	"BHR",	S_BHR,	    0,	0x00	},
+    {	NULL,	"BHS",	S_BHS,	    0,	0x00	},
+    {	NULL,	"BII",	S_BII,	    0,	0x00	},
+    {	NULL,	"BIT",	S_BIT,	    0,	0x00	},
+    {	NULL,	"BVR",	S_BVR,	    0,	0x00	},
+    {	NULL,	"BVS",	S_BVS,	    0,	0x00	},
+    {	NULL,	"BZR",	S_BZR,	    0,	0x00	},
+    {	NULL,	"BZS",	S_BZS,	    0,	0x00	},
+    {	NULL,	"CPA",	S_CPA,	    0,	0x00	},
+    {	NULL,	"CPI",	S_CPI,	    0,	0x00	},
+    {	NULL,	"DCA",	S_DCA,	    0,	0x00	},
+    {	NULL,	"DCS",	S_DCS,	    0,	0x00	},
+    {	NULL,	"DEC",	S_DEC,	    0,	0x00	},
+    {	NULL,	"DRL",	S_DRL,	    0,	0x00	},
+    {	NULL,	"DRR",	S_DRR,	    0,	0x00	},
+    {	NULL,	"EAI",	S_EAI,	    0,	0x00	},
+    {	NULL,	"EOR",	S_EOR,	    0,	0x00	},
+    {	NULL,	"INC",	S_INC,	    0,	0x00	},
+    {	NULL,	"JMP",	S_JMP,	    0,	0x00	},
+    {	NULL,	"LDA",	S_LDA,	    0,	0x00	},
+    {	NULL,	"LDE",	S_LDE,	    0,	0x00	},
+    {	NULL,	"LDI",	S_LDI,	    0,	0x00	},
+    {	NULL,	"LDX",	S_LDX,	    0,	0x00	},
+    {	NULL,	"LIN",	S_LIN,	    0,	0x00	},
+    {	NULL,	"LOP",	S_LOP,	    0,	0x00	},
+    {	NULL,	"ORA",	S_ORA,	    0,	0x00	},
+    {	NULL,	"ORI",	S_ORI,	    0,	0x00	},
+    {	NULL,	"POP",	S_POP,	    0,	0x00	},
+    {	NULL,	"PSH",	S_PSH,	    0,	0x00	},
+    {	NULL,	"SBC",	S_SBC,	    0,	0x00	},
+    {	NULL,	"SBI",	S_SBI,	    0,	0x00	},
+    {	NULL,	"SDE",	S_SDE,	    0,	0x00	},
+    {	NULL,	"SIN",	S_SIN,	    0,	0x00	},
+    {	NULL,	"SJP",	S_SJP,	    0,	0x00	},
+    {	NULL,	"STA",	S_STA,	    0,	0x00	},
+    {	NULL,	"STX",	S_STX,	    0,	0x00	},
+    {	NULL,	"VCR",	S_VCR,	    0,	0x00	},
+    {	NULL,	"VCS",	S_VCS,	    0,	0x00	},
+    {	NULL,	"VHR",	S_VHR,	    0,	0x00	},
+    {	NULL,	"VHS",	S_VHS,	    0,	0x00	},
+    {	NULL,	"VMJ",	S_VMJ,	    0,	0x00	},
+    {	NULL,	"VVS",	S_VVS,	    0,	0x00	},
+    {	NULL,	"VZR",	S_VZR,	    0,	0x00	},
+    {	NULL,	"VZS",	S_VZS,  S_EOL,	0x00	}
+/* END generated by transcode.py */
 };
+

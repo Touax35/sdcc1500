@@ -95,7 +95,7 @@ ___schar2fs:
 	sta	(__fs_sgn)
 	bzs	uc_copy
 	lda	xl
-	eai	a, #0xFF
+	eai	#0xFF
 	inc	a
 	sta	xl
 	bch	uc_copy

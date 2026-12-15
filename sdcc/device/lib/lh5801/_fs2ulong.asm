@@ -78,7 +78,7 @@ fw_left:
 	bzr	fw_left
 	bch	fw_done
 fw_right:
-	eai	a, #0xFF
+	eai	#0xFF
 	inc	a
 	sta	ul
 fw_rbit:
@@ -198,7 +198,7 @@ ___fs2sint:			; in range if XH and XL extend YH's sign
 	shl
 	ldi	a, 0x00
 	sbi	a, #0x00
-	eai	a, #0xFF
+	eai	#0xFF
 	cpa	xh
 	bzr	fsi_sat
 	cpa	xl
@@ -226,7 +226,7 @@ ___fs2schar:
 	shl
 	ldi	a, 0x00
 	sbi	a, #0x00
-	eai	a, #0xFF
+	eai	#0xFF
 	cpa	xh
 	bzr	fsc_sat
 	lda	xl
