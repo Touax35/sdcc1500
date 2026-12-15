@@ -3,19 +3,19 @@
 A fork of [SDCC](http://sdcc.sourceforge.net/) (Small Device C Compiler)
 adding a from-scratch backend for the **Sharp LH5801** CPU, enabling C
 development for the **Sharp PC-1500** and its US/European rebadge, the
-**TRS-80 PC-2** — both built around the identical LH5801 CPU and ROM (only
+**TRS-80 PC-2** - both built around the identical LH5801 CPU and ROM (only
 the case badging differs).
 
 Based on **SDCC 4.6.4** (trunk r17145, 2026-11-05; first forked from
 4.6.2, r16708). Everything specific to this fork lives under [`sdcc/`](sdcc/), which is otherwise a
-normal SDCC checkout — see [`sdcc/doc/README.txt`](sdcc/doc/README.txt)
+normal SDCC checkout - see [`sdcc/doc/README.txt`](sdcc/doc/README.txt)
 for upstream SDCC's own documentation. This README covers only what's
 different here; [LH5801.md](LH5801.md) is the guide to writing PC-1500
 programs with it.
 
 ## What's added
 
-- **`sdcc/src/lh5801/`** — the LH5801 compiler backend itself. Values of
+- **`sdcc/src/lh5801/`** - the LH5801 compiler backend itself. Values of
   one or two bytes live in the halves of the X/Y/U registers where SDCC's
   tree-decomposition register allocator (`ralloc2.cc`) finds that smaller,
   everything else at a fixed, directly-addressed memory location; A is
@@ -44,9 +44,9 @@ programs with it.
   uses BASIC's fixed variables can keep arrays in their system RAM
   (7650H-76FFH, 774EH-77FFH, 78C0H-79CFH) at no cost in user RAM, as
   Blackjack does. Startup does not zero `__at` variables.
-- **`sdcc/sdas/aslh5801/`** — the LH5801 assembler, built on the shared
+- **`sdcc/sdas/aslh5801/`** - the LH5801 assembler, built on the shared
   `sdas` framework used by SDCC's other targets.
-- **`sdcc/device/lib/lh5801/`** and **`sdcc/device/include/lh5801/`** — a
+- **`sdcc/device/lib/lh5801/`** and **`sdcc/device/include/lh5801/`** - a
   small runtime library, and its header (`pc1500.h`), giving C programs
   access to real PC-1500 hardware and ROM functionality: LCD output
   (characters, strings, BASIC's CURSOR, display reverse), the keyboard
@@ -54,11 +54,11 @@ programs with it.
   the ON key, power-conscious idle/halt and delays, `exit()` back to
   BASIC, cassette I/O, and ROM-native numeric routines (the PC-1500's own
   floating-point format and math functions).
-- **`sdcc/support/scripts/build-lh5801.sh`** — a wrapper script that
+- **`sdcc/support/scripts/build-lh5801.sh`** - a wrapper script that
   compiles, assembles, and links C source files into a padding-free flat
   binary ready to load onto a real PC-1500 (or the emulator below) at a
   chosen address, pulling in only the runtime modules the program uses.
-- **`sdcc/device/examples/lh5801/`** — example programs, including
+- **`sdcc/device/examples/lh5801/`** - example programs, including
   `blackjack/`, a port of Antony F. P. Vickery's 1984 BASIC Blackjack.
 
 ## Changes to core (non-LH5801) SDCC
@@ -67,11 +67,11 @@ Most of this fork is new, self-contained code under the `lh5801`-named
 paths above. A handful of shared files used by every SDCC target needed
 small changes too:
 
-- **`src/SDCCmain.c`**, **`src/port.h`** — the standard `TARGET_ID_LH5801`
+- **`src/SDCCmain.c`**, **`src/port.h`** - the standard `TARGET_ID_LH5801`
   registration (port table entry, `TARGET_IS_LH5801` macro, extern
   declaration) every new SDCC backend adds; no behavior change for other
   targets.
-- **`src/SDCCglue.c`** — added `TARGET_IS_LH5801` cases to the
+- **`src/SDCCglue.c`** - added `TARGET_IS_LH5801` cases to the
   `__sdcc_program_startup` stub's mnemonic selection (this code hardcoded
   mcs51-style `lcall`/`ljmp`/`sjmp` with no fallback for an unrecognized
   target): for this port HOME holds only the entry label, and GSFINAL saves
@@ -83,13 +83,13 @@ small changes too:
   more accurate. And `glue()` calls `lh5801_flushCode()` before
   `emitMaps()`: the LH5801 port holds its functions' code back until then,
   to outline repeated code across the whole module.
-- **`src/SDCCpeeph.c`** — `labelIsUncondJump()` picks each target's jump
+- **`src/SDCCpeeph.c`** - `labelIsUncondJump()` picks each target's jump
   mnemonics; added the LH5801's (`jmp`/`bch`), and a FALSE return for a
   target with none listed instead of `strlen(NULL)`.
-- **`support/regression/MakeList`** � the regression tests lh5801 skips,
+- **`support/regression/MakeList`** - the regression tests lh5801 skips,
   with the other ports' exclusions: the `__sfr` ones, and three that call
   non-reentrant functions with stack arguments through pointers.
-- **`src/SDCCsymt.c`** — added `TARGET_IS_LH5801` to the list of
+- **`src/SDCCsymt.c`** - added `TARGET_IS_LH5801` to the list of
   no-native-multiply, byte-oriented targets when registering the compiler's
   built-in `_muluchar`/`_mulint`/etc. helper function types. Without this,
   `_muluchar` got registered as returning `unsigned char` instead of its
@@ -97,28 +97,28 @@ small changes too:
   `device/lib/_muluchar.c`'s real declaration (LH5801 has no multiply
   instruction at all, so it belongs with the other targets already on this
   list).
-- **`device/include/sdcc-lib.h`**, **`device/include/stdarg.h`** — the
+- **`device/include/sdcc-lib.h`**, **`device/include/stdarg.h`** - the
   standard per-target dispatch every port adds: including
   `asm/lh5801/features.h`, and adding `__SDCC_lh5801` to the target list
   that gets the generic `va_list`-as-`unsigned char*` varargs
   implementation (needed for `printf`-family functions to compile at all).
-- **`device/include/stdbit.h`** — like most SDCC targets, the LH5801 CPU
+- **`device/include/stdbit.h`** - like most SDCC targets, the LH5801 CPU
   has no wide load/store instructions that force a byte order on multi-byte
   values (it moves one byte at a time); the storage convention is entirely
   the backend's own choice. This backend consistently chose big-endian
   (byte 0 = most significant byte). `__STDC_ENDIAN_NATIVE__` only
-  special-cased `hc08`/`s08`/`stm8` — genuinely big-endian CPUs — as
+  special-cased `hc08`/`s08`/`stm8` - genuinely big-endian CPUs - as
   big-endian, defaulting every other port, LH5801 included, to little-endian
   regardless of what that port actually does. Left unset, portable library
   code that branches on this macro to pick a byte-order-dependent union
   layout (e.g. `device/lib/_mullong.c`'s multiply) silently computed wrong
   answers for this port. Declaring it here is this fork registering its own
   design choice, the same way every other change in this list registers
-  something about the new target — not a defect in upstream SDCC.
+  something about the new target - not a defect in upstream SDCC.
 
-Everything else — the LH5801 code generator, the `sdaslh5801` assembler,
+Everything else - the LH5801 code generator, the `sdaslh5801` assembler,
 the PC-1500 runtime library, and the build-system wiring every new port
-needs (`configure.ac`, `Makefile.in`, etc.) — is additive and lives
+needs (`configure.ac`, `Makefile.in`, etc.) - is additive and lives
 entirely under `lh5801`-specific paths.
 
 ## Design principle: never duplicate ROM functionality
@@ -127,7 +127,7 @@ Every PC-1500 ROM/hardware wrapper in `device/lib/lh5801/` calls into the
 real ROM's own routines (LCD character printing, cassette I/O, floating-
 point math) rather than reimplementing them. A real PC-1500 always has
 this ROM present, so there's no reason to spend precious code space
-duplicating it — and it keeps generated binaries small. Each `.asm` file
+duplicating it - and it keeps generated binaries small. Each `.asm` file
 documents exactly which ROM address or vector-table entry it calls, and
 how that was confirmed (either from primary documentation or by direct
 disassembly and empirical testing against a real ROM dump).
@@ -166,13 +166,13 @@ e.g. to drive [pc1500emu](https://github.com/pchambre/pc1500emu)'s
 debugger or its VS Code build task) as native `.exe`s without a
 WSL/MSYS2 dependency, upstream SDCC already ships hand-maintained MSVC
 project files for every `sdas`/`sdld` backend (`sdas/<target>/*.vcxproj`)
-— every one, that is, except `aslh5801`, presumably because it didn't
+- every one, that is, except `aslh5801`, presumably because it didn't
 exist yet when those project files were last regenerated. This fork adds
 that missing project file rather than introducing a whole second build
 system:
 
 1. **Generate `sdcc_vc.h`** (one-time; this is `sdccconf.h`'s equivalent
-   for the MSVC build — see `sdcc/.gitignore`'s comment — and needs
+   for the MSVC build - see `sdcc/.gitignore`'s comment - and needs
    `gawk`, e.g. from a Git Bash/MSYS2 shell):
    ```sh
    cd sdcc
@@ -180,7 +180,7 @@ system:
    ```
 2. **Build the assembler and linker** with MSBuild (adjust the MSBuild
    path for your Visual Studio version/edition; `PlatformToolset` should
-   match one actually installed — `v143` is VS2022's):
+   match one actually installed - `v143` is VS2022's):
    ```sh
    MSBUILD="/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe"
    "$MSBUILD" sdas/aslh5801/aslh5801.vcxproj -p:Configuration=Release -p:Platform=Win32 -p:PlatformToolset=v143
@@ -197,14 +197,14 @@ target yourself:
   the way most of the other per-target projects do. Doing that build step
   through MSBuild needs `gawk` reachable from MSBuild's own process
   environment, not just an interactive shell, which isn't a given on a
-  stock Windows install — and neither generated header is actually
+  stock Windows install - and neither generated header is actually
   `#include`d by any source file these two targets compile (confirmed by
   grep), so the dependency was pure friction for no benefit. Generating
   `sdcc_vc.h` by hand once, as above, covers the one header that *is*
   real (it's directly included).
 - `aslink.vcxproj` also had a stale `lks19.c` `ClCompile` entry (that file
   doesn't exist in this tree and isn't in `sdas/linksrc/Makefile.in`'s own
-  `SRC` list either) — removed, not replaced, since the Makefile-driven
+  `SRC` list either) - removed, not replaced, since the Makefile-driven
   build has never compiled it.
 
 ## Status
