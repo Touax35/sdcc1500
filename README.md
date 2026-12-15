@@ -215,12 +215,12 @@ target yourself:
 ## Status
 
 C works. SDCC's own regression suite runs on
-[ucsim5801](#companion-projects)'s `ucsim_lh5801`, uCsim running the Sail
+[ucsim5801](#companion-projects)'s `ucsim_lh5801`, uCsim with the Sail
 model of [sail5801](https://github.com/Touax35/sail-lh5801) (the few tests
 that need `__sfr`, `__interrupt` or pointer calls with stack arguments to
 non-reentrant functions are skipped for it). The port's own tests and
-three real programs (Blackjack, LANDER, EDIT) pass on pc1500emu; Blackjack
-and LANDER also on a real PC-1500. `float` is IEEE single precision from
+three real programs (Blackjack, LANDER, EDIT) pass on pc1500emu. Blackjack
+and LANDER also pass on a real PC-1500. `float` is IEEE single precision from
 the port's own assembly library; the ROM's BCD numbers are there too
 (`pc1500.h`). Blackjack fits a PC-1500 with an 8K RAM card.
 
@@ -238,7 +238,7 @@ This port is built and tested with three projects checked out next to it
 - **ucsim5801**: uCsim with an `lh5801` simulator that runs the sail5801
   model. Build it in `ucsim5801/build` (`../configure && make`). SDCC's
   regression suite runs on its `ucsim_lh5801`
-  (`make test-port PORT=lh5801` in `sdcc/support/regression`;
+  (`make test-port PORT=lh5801` in `sdcc/support/regression`, or with
   `UCSIM_LH5801=path` for another binary).
 
 [**pc1500emu**](https://github.com/pchambre/pc1500emu) is a from-scratch
