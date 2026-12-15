@@ -44,8 +44,13 @@ programs with it.
   uses BASIC's fixed variables can keep arrays in their system RAM
   (7650H-76FFH, 774EH-77FFH, 78C0H-79CFH) at no cost in user RAM, as
   Blackjack does. Startup does not zero `__at` variables.
-- **`sdcc/sdas/aslh5801/`** - the LH5801 assembler, built on the shared
-  `sdas` framework used by SDCC's other targets.
+- **`sdcc/sdas/aslh5801/`** - the LH5801 assembler, built as
+  `sdaslh5801` on the shared `sdas` framework used by SDCC's other
+  targets. Its sources are those of [as5801](https://github.com/Touax35/ASLH5801)
+  (`lh5801mch.c`, `lh5801adr.c` and `lh5801ope.h` are identical), so it
+  takes the Sharp manual's syntax: `EAI i` (no `A,`), and `LOP i` with i
+  the distance back from the next instruction, written `LOP .+2-label`.
+  `make check` there runs as5801's assembler tests.
 - **`sdcc/device/lib/lh5801/`** and **`sdcc/device/include/lh5801/`** - a
   small runtime library, and its header (`pc1500.h`), giving C programs
   access to real PC-1500 hardware and ROM functionality: LCD output
@@ -209,10 +214,12 @@ target yourself:
 
 ## Status
 
-C works: SDCC's own regression suite passes on the port (the few tests
+C works. SDCC's own regression suite runs on
+[ucsim5801](#companion-projects)'s `ucsim_lh5801`, uCsim running the Sail
+model of [sail5801](https://github.com/Touax35/sail-lh5801) (the few tests
 that need `__sfr`, `__interrupt` or pointer calls with stack arguments to
-non-reentrant functions are skipped for it), as do the port's own tests and
-three real programs (Blackjack, LANDER, EDIT), all on pc1500emu; Blackjack
+non-reentrant functions are skipped for it). The port's own tests and
+three real programs (Blackjack, LANDER, EDIT) pass on pc1500emu; Blackjack
 and LANDER also on a real PC-1500. `float` is IEEE single precision from
 the port's own assembly library; the ROM's BCD numbers are there too
 (`pc1500.h`). Blackjack fits a PC-1500 with an 8K RAM card.
@@ -220,7 +227,19 @@ the port's own assembly library; the ROM's BCD numbers are there too
 See [LH5801.md](LH5801.md) for writing programs: memory, the stack, the
 calling convention, the library and its limits.
 
-## Companion project
+## Companion projects
+
+This port is built and tested with three projects checked out next to it
+(in the same parent directory as this repository):
+
+- **as5801**: the LH5801 assembler for ASxxxx. `sdcc/sdas/aslh5801` holds
+  its sources on SDCC's `sdas` framework.
+- **sail5801**: the LH5801 of the Sharp manual, written in Sail.
+- **ucsim5801**: uCsim with an `lh5801` simulator that runs the sail5801
+  model. Build it in `ucsim5801/build` (`../configure && make`). SDCC's
+  regression suite runs on its `ucsim_lh5801`
+  (`make test-port PORT=lh5801` in `sdcc/support/regression`;
+  `UCSIM_LH5801=path` for another binary).
 
 [**pc1500emu**](https://github.com/pchambre/pc1500emu) is a from-scratch
 PC-1500/LH5801 emulator built alongside this compiler port, used to

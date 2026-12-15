@@ -10,6 +10,9 @@ if [ -z "$AS" ] || [ -z "$SRC" ]; then
     echo "usage: check.sh assembler sourcedir" >&2
     exit 2
 fi
+# The checks run in a temporary directory: make both paths absolute.
+case $AS in /*) ;; *) AS=`pwd`/$AS ;; esac
+case $SRC in /*) ;; *) SRC=`pwd`/$SRC ;; esac
 
 TMP=`mktemp -d "${TMPDIR:-/tmp}/lh5801-as.XXXXXX"`
 trap 'rm -rf "$TMP"' EXIT
