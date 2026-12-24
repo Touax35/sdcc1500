@@ -1,4 +1,5 @@
 /* lh5801.h */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 
 /*
  *  Copyright (C) 1989-2025  Alan R. Baldwin
