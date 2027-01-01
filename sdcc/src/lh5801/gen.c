@@ -2555,7 +2555,11 @@ genCmp (const iCode *ic, iCode *ifx)
       isSigned = false;
     }
 
-  if (op == EQ_OP || op == NE_OP)
+  /* Addresses are unsigned, whatever a pointer points to: getSpec() of a
+     pointer gives the sign of its target. Seen only with addresses on
+     both sides of 8000H (a CP/M program's). */
+  if (op == EQ_OP || op == NE_OP || IS_DECL (operandType (left)) ||
+      IS_DECL (operandType (right)))
     isSigned = false;
 
   wassertl ((left->aop->type == AOP_LIT || left->aop->size == size) &&

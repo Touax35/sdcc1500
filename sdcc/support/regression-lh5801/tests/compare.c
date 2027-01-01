@@ -10,6 +10,8 @@ volatile unsigned long ul, ul2;
 volatile int si, si2;
 volatile unsigned int ui, ui2;
 volatile unsigned char r;
+/* addresses on both sides of 8000H: compared, never used */
+char *volatile p1 = (char *) 0x7FF0, *volatile p2 = (char *) 0x8010;
 
 /* all six operators as branches: expected results for <, <=, >, >=, ==, != */
 #define T6(n, a, b, lt, le, gt, ge, eq)          \
@@ -103,6 +105,10 @@ int main(void)
     V(209, sl < 0, 1);
     V(210, sl >= 0, 0);
     V(211, 3 < sl2, 1);
+    V(212, p1 < p2, 1);
+    V(213, p1 > p2, 0);
+    V(214, p1 >= p2, 0);
+    V(215, p2 >= p1, 1);
     pass();
     return 0;
 }
